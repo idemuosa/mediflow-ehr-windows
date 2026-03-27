@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "A patient registered in the EHR system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the patient" },
+        "name": { "type": "string", "description": "Full name of the patient" },
+        "dob": { "type": "string", "format": "date", "description": "Date of birth" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"], "description": "Gender of the patient" },
+        "nhisNumber": { "type": "string", "description": "NHIS registration number" },
+        "phone": { "type": "string", "description": "Contact phone number" },
+        "address": { "type": "string", "description": "Home address" },
+        "createdAt": { "type": "number", "description": "Timestamp of registration" },
+        "allergies": { "type": "array", "items": { "type": "string" }, "description": "List of patient allergies" },
+        "chronicConditions": { "type": "array", "items": { "type": "string" }, "description": "List of chronic medical conditions" },
+        "bloodGroup": { "type": "string", "description": "Patient blood group" }
+      },
+      "required": ["name", "dob", "gender", "createdAt"]
+    },
+    "Visit": {
+      "title": "Visit",
+      "description": "A single clinical visit or encounter.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the visit" },
+        "patientId": { "type": "string", "description": "Reference to the Patient ID" },
+        "status": { "type": "string", "enum": ["registered", "vitals_taken", "waiting_for_doctor", "seen_by_doctor", "waiting_for_admission", "admitted", "billed", "paid", "completed", "discharged"], "description": "Current status of the visit" },
+        "type": { "type": "string", "enum": ["consultation", "emergency", "follow-up"], "description": "Type of visit" },
+        "category": { "type": "string", "enum": ["inpatient", "outpatient"], "description": "Category of visit" },
+        "ward": { "type": "string", "description": "Assigned ward for inpatients" },
+        "bedNumber": { "type": "string", "description": "Assigned bed number for inpatients" },
+        "doctorId": { "type": "string", "description": "Assigned doctor ID" },
+        "nurseId": { "type": "string", "description": "Assigned nurse ID" },
+        "nextAppointment": { "type": "number", "description": "Timestamp of next appointment" },
+        "createdAt": { "type": "number", "description": "Timestamp of visit start" }
+      },
+      "required": ["patientId", "status", "type", "category", "createdAt"]
+    },
+    "Vitals": {
+      "title": "Vitals",
+      "description": "Vital signs recorded for a patient during a visit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the vitals record" },
+        "visitId": { "type": "string", "description": "Reference to the Visit ID" },
+        "patientId": { "type": "string", "description": "Reference to the Patient ID" },
+        "temp": { "type": "number", "description": "Temperature in Celsius" },
+        "bp": { "type": "string", "description": "Blood pressure (e.g., 120/80)" },
+        "pulse": { "type": "number", "description": "Pulse rate (bpm)" },
+        "rr": { "type": "number", "description": "Respiratory rate (breaths/min)" },
+        "weight": { "type": "number", "description": "Weight in kg" },
+        "height": { "type": "number", "description": "Height in cm" },
+        "timestamp": { "type": "number", "description": "Timestamp of recording" }
+      },
+      "required": ["visitId", "patientId", "temp", "bp", "pulse", "rr", "timestamp"]
+    },
+    "Investigation": {
+      "title": "Investigation",
+      "description": "Laboratory or imaging investigation request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the investigation" },
+        "visitId": { "type": "string", "description": "Reference to the Visit ID" },
+        "patientId": { "type": "string", "description": "Reference to the Patient ID" },
+        "testType": { "type": "string", "description": "Type of test (e.g., Malaria RDT, X-Ray)" },
+        "description": { "type": "string", "description": "Detailed request description" },
+        "status": { "type": "string", "enum": ["pending", "completed"], "description": "Status of the investigation" },
+        "result": { "type": "string", "description": "Result of the investigation" },
+        "timestamp": { "type": "number", "description": "Timestamp of request" }
+      },
+      "required": ["visitId", "patientId", "testType", "status", "timestamp"]
+    },
+    "Prescription": {
+      "title": "Prescription",
+      "description": "Medication prescribed to a patient.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the prescription" },
+        "visitId": { "type": "string", "description": "Reference to the Visit ID" },
+        "patientId": { "type": "string", "description": "Reference to the Patient ID" },
+        "medication": { "type": "string", "description": "Name of the medication" },
+        "dosage": { "type": "string", "description": "Dosage (e.g., 500mg)" },
+        "frequency": { "type": "string", "description": "Frequency (e.g., twice daily)" },
+        "duration": { "type": "string", "description": "Duration (e.g., 5 days)" },
+        "timestamp": { "type": "number", "description": "Timestamp of prescription" },
+        "vitals": {
+          "type": "object",
+          "properties": {
+            "bp": { "type": "string" },
+            "temp": { "type": "number" },
+            "pulse": { "type": "number" },
+            "weight": { "type": "number" }
+          }
+        }
+      },
+      "required": ["visitId", "patientId", "medication", "dosage", "frequency", "duration", "timestamp"]
+    },
+    "Billing": {
+      "title": "Billing",
+      "description": "Billing record for a visit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique ID of the billing record" },
+        "visitId": { "type": "string", "description": "Reference to the Visit ID" },
+        "patientId": { "type": "string", "description": "Reference to the Patient ID" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": { "type": "string" },
+              "cost": { "type": "number" }
+            }
+          }
+        },
+        "total": { "type": "number", "description": "Total cost" },
+        "status": { "type": "string", "enum": ["pending", "paid"], "description": "Payment status" },
+        "timestamp": { "type": "number", "description": "Timestamp of billing" }
+      },
+      "required": ["visitId", "patientId", "items", "total", "status", "timestamp"]
+    },
+    "DrugInventory": {
+      "title": "Drug Inventory",
+      "description": "Inventory of drugs available in the pharmacy.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "stock": { "type": "number" },
+        "unit": { "type": "string" },
+        "price": { "type": "number" },
+        "expiryDate": { "type": "number" },
+        "restockDate": { "type": "number" }
+      },
+      "required": ["name", "category", "stock", "unit", "price", "expiryDate", "restockDate"]
+    },
+    "ReturnRecord": {
+      "title": "Return Record",
+      "description": "Record of returned medications or services.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "visitId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "itemId": { "type": "string" },
+        "itemName": { "type": "string" },
+        "reason": { "type": "string" },
+        "amount": { "type": "number" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["visitId", "patientId", "itemId", "itemName", "reason", "amount", "timestamp"]
+    },
+    "MedicationReceipt": {
+      "title": "Medication Receipt",
+      "description": "Receipt generated for dispensed medications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "visitId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["visitId", "patientId", "items", "total", "timestamp"]
+    },
+    "TestInventory": {
+      "title": "Test Inventory",
+      "description": "Inventory of available laboratory and radiology tests.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "department": { "type": "string", "enum": ["lab", "radiology"] },
+        "price": { "type": "number" }
+      },
+      "required": ["name", "department", "price"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Profile of a staff member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "role": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "onDuty": { "type": "boolean" }
+      },
+      "required": ["uid", "role", "name", "email", "onDuty"]
+    }
+  },
+  "firestore": {
+    "/patients": { "schema": "Patient", "description": "Collection of patients" },
+    "/visits": { "schema": "Visit", "description": "Collection of clinical visits" },
+    "/vitals": { "schema": "Vitals", "description": "Collection of vital sign records" },
+    "/investigations": { "schema": "Investigation", "description": "Collection of investigation requests" },
+    "/prescriptions": { "schema": "Prescription", "description": "Collection of prescriptions" },
+    "/billing": { "schema": "Billing", "description": "Collection of billing records" },
+    "/drugInventory": { "schema": "DrugInventory", "description": "Drug inventory" },
+    "/testInventory": { "schema": "TestInventory", "description": "Test inventory" },
+    "/returns": { "schema": "ReturnRecord", "description": "Return records" },
+    "/medicationReceipts": { "schema": "MedicationReceipt", "description": "Medication receipts" },
+    "/users": { "schema": "UserProfile", "description": "Staff profiles" }
+  }
+}

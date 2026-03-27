@@ -1,0 +1,175 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: patients
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required)
+//   - dob: string (required, format: date)
+//   - gender: string (required, enum: ['male', 'female', 'other'])
+//   - nhisNumber: string (optional)
+//   - phone: string (optional)
+//   - address: string (optional)
+//   - createdAt: number (required)
+//
+// Collection: visits
+// Document ID: auto-generated
+// Fields:
+//   - patientId: string (required)
+//   - status: string (required, enum: ['registered', 'vitals_taken', 'seen_by_doctor', 'billed', 'paid', 'completed', 'discharged', 'admitted'])
+//   - type: string (required, enum: ['consultation', 'emergency', 'follow-up'])
+//   - category: string (required, enum: ['inpatient', 'outpatient'])
+//   - ward: string (optional)
+//   - bedNumber: string (optional)
+//   - nextAppointment: number (optional)
+//   - createdAt: number (required)
+//
+// Collection: vitals
+// Document ID: auto-generated
+// Fields:
+//   - visitId: string (required)
+//   - patientId: string (required)
+//   - temp: number (required)
+//   - bp: string (required)
+//   - pulse: number (required)
+//   - rr: number (required)
+//   - weight: number (optional)
+//   - height: number (optional)
+//   - timestamp: number (required)
+//
+// Collection: investigations
+// Document ID: auto-generated
+// Fields:
+//   - visitId: string (required)
+//   - patientId: string (required)
+//   - testType: string (required)
+//   - description: string (optional)
+//   - status: string (required, enum: ['pending', 'completed'])
+//   - result: string (optional)
+//   - timestamp: number (required)
+//
+// Collection: prescriptions
+// Document ID: auto-generated
+// Fields:
+//   - visitId: string (required)
+//   - patientId: string (required)
+//   - medication: string (required)
+//   - dosage: string (required)
+//   - frequency: string (required)
+//   - duration: string (required)
+//   - timestamp: number (required)
+//
+// Collection: billing
+// Document ID: auto-generated
+// Fields:
+//   - visitId: string (required)
+//   - patientId: string (required)
+//   - items: list of maps (required)
+//   - total: number (required)
+//   - status: string (required, enum: ['pending', 'paid'])
+//   - timestamp: number (required)
+//
+// Collection: drugInventory
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required)
+//   - category: string (required)
+//   - stock: number (required)
+//   - unit: string (required)
+//   - price: number (required)
+//
+// Collection: testInventory
+// Document ID: auto-generated
+// Fields:
+//   - name: string (required)
+//   - department: string (required, enum: ['lab', 'radiology'])
+//   - price: number (required)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+        (request.auth.token.email == "idemudiawisdom27@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    function isStaff() {
+      return isAuthenticated() && (
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'doctor', 'nurse', 'records', 'billing', 'pharmacy', 'lab', 'radiology'] ||
+        (request.auth.token.email == "idemudiawisdom27@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /patients/{patientId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /visits/{visitId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /vitals/{vitalsId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /investigations/{investigationId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /prescriptions/{prescriptionId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /billing/{billingId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /drugInventory/{drugId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /testInventory/{testId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff();
+    }
+
+    match /returns/{returnId} {
+      allow read: if isStaff();
+      allow create: if isStaff();
+    }
+
+    match /medicationReceipts/{receiptId} {
+      allow read: if isStaff();
+      allow create: if isStaff();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow create, update: if isAdmin();
+    }
+  }
+}

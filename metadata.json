@@ -1,0 +1,5 @@
+{
+  "name": "MediFlow EHR",
+  "description": "A comprehensive Electronic Health Record system with specialized dashboards for Registration, Billing, Doctors, and Nurses.",
+  "requestFramePermissions": []
+}
